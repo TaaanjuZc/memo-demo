@@ -1,7 +1,7 @@
 "use client";import{useEffect,useState}from"react";import{useParams}from"next/navigation";import{Copy,Flag,Paperclip,Link2,Ban,Undo2,Trash2,Check}from"lucide-react";
-import{sbBrowser}from"@/lib/supabase";import{perm}from"@/lib/perms";import{STAGES,bdt,advPct}from"@/lib/quote";import{NA,SF,can,paid,due,od,fm,rev,getSettings,clone,persist,verifyPay,today,rmOrders,fd,ft,fdt,pend}from"@/lib/ops";
+import{sbBrowser}from"@/lib/supabase";import{perm,GUEST_PROFILE}from"@/lib/perms";import{STAGES,bdt,advPct}from"@/lib/quote";import{NA,SF,can,paid,due,od,fm,rev,getSettings,clone,persist,verifyPay,today,rmOrders,fd,ft,fdt,pend}from"@/lib/ops";
 export default function Detail(){const{id}=useParams(),sb=sbBrowser(),[o,setO]=useState(),[me,setMe]=useState(),[S,setS]=useState(),[m,setM]=useState(""),[urls,setU]=useState({}),[sf,setSf]=useState({}),[rq,setRq]=useState({}),[pay,setPay]=useState({m:"bKash"}),[aw,setAw]=useState("");
-useEffect(()=>{(async()=>{const{data:{user}}=await sb.auth.getUser(),{data:p}=await sb.from("profiles").select("*").eq("id",user.id).single(),{data}=await sb.from("orders").select("*").eq("id",id).single();setMe(p);setS(await getSettings(sb));setO(data);
+useEffect(()=>{(async()=>{const{data}=await sb.from("orders").select("*").eq("id",id).single();setMe(GUEST_PROFILE);setS(await getSettings(sb));setO(data);
 const ps=(data?.data.att||[]).map(a=>a.path);if(ps.length){const{data:s}=await sb.storage.from("attachments").createSignedUrls(ps,3600);setU(Object.fromEntries((s||[]).map(x=>[x.path,x.signedUrl])))}})()},[id]);
 if(!o||!me||!S)return<p className="mute">Loading…</p>;
 const d=o.data,Q=d.q,nx=o.status+1,sd=d.sd||{},no=t=>{setM(t);return false},

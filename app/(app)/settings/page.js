@@ -1,6 +1,6 @@
-"use client";import{useEffect,useState}from"react";import{sbBrowser}from"@/lib/supabase";import{getSettings}from"@/lib/ops";import{perm}from"@/lib/perms";
+"use client";import{useEffect,useState}from"react";import{sbBrowser}from"@/lib/supabase";import{getSettings}from"@/lib/ops";import{GUEST_PROFILE,perm}from"@/lib/perms";
 export default function Set(){const sb=sbBrowser(),[S,setS]=useState(),[ok,setOk]=useState(false),[m,setM]=useState("");
-useEffect(()=>{(async()=>{const{data:{user}}=await sb.auth.getUser(),{data:p}=await sb.from("profiles").select("*").eq("id",user.id).single();setOk(perm(p,"settings"));setS(await getSettings(sb))})()},[]);
+useEffect(()=>{(async()=>{setOk(perm(GUEST_PROFILE,"settings"));setS(await getSettings(sb))})()},[]);
 if(!S)return<p className="mute">Loading…</p>;if(!ok)return<p>You don't have access to change settings.</p>;
 const F=(l,k,t="text")=><div><label>{l}<input type={t} value={S[k]??""} onChange={e=>setS({...S,[k]:e.target.value})}/></label></div>;
 async function save(){const v={...S,ad:+S.ad||2,od:+S.od||7,exp:+S.exp||30},{error}=await sb.from("settings").upsert({key:"app",value:v});setM(error?error.message:"Saved.")}

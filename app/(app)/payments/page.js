@@ -1,7 +1,7 @@
-"use client"; import { useEffect, useState } from "react"; import { FileDown } from "lucide-react"; import { perm } from "@/lib/perms"; import { sbBrowser } from "@/lib/supabase"; import { bdt } from "@/lib/quote"; import { can, paid, due, clone, persist, verifyPay, csv, fd, ft } from "@/lib/ops";
+"use client"; import { useEffect, useState } from "react"; import { FileDown } from "lucide-react"; import { perm, GUEST_PROFILE } from "@/lib/perms"; import { sbBrowser } from "@/lib/supabase"; import { bdt } from "@/lib/quote"; import { can, paid, due, clone, persist, verifyPay, csv, fd, ft } from "@/lib/ops";
 export default function Pay() {
     const sb = sbBrowser(), [rows, setRows] = useState(null), [me, setMe] = useState(), [m, setM] = useState("");
-    const load = async () => { const { data: { user } } = await sb.auth.getUser(), { data: p } = await sb.from("profiles").select("*").eq("id", user.id).single(), { data } = await sb.from("orders").select("id,status,cancelled,data,created_at"); setMe(p); setRows(data || []) }; useEffect(() => { load() }, []);
+    const load = async () => { const { data } = await sb.from("orders").select("id,status,cancelled,data,created_at"); setMe(GUEST_PROFILE); setRows(data || []) }; useEffect(() => { load() }, []);
     if (!rows || !me) return <p className="mute">Loading…</p>;
     const pend = rows.flatMap(o => (o.data.pay || []).map((p, i) => [o, p, i])).filter(x => !x[1].ok);
     async function ver(o, i) { if (!perm(me, "verify_payments")) return setM("You do not have access to verify payments."); const n = clone(o), a = verifyPay(n, i, me), e = await persist(sb, n, a, me); setM(e ? e.message : a); load() }

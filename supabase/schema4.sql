@@ -90,8 +90,7 @@ if exists(
     select 1
     from jsonb_array_elements(coalesce(new.data->'pay', '[]')) with ordinality n(e, i)
     where coalesce((n.e->>'ok')::bool, false)
-        and (old.data->'pay'->(n.i::int -1)) is distinct
-    from n.e
+        and (old.data->'pay'->(n.i::int -1)) is distinct from n.e
 ) then raise exception 'You do not have permission to verify payments';
 end if;
 return new;
